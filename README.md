@@ -1,8 +1,8 @@
 # Spil og hygge – Vores Hverdag
 
-Version 1.1.1 · let sværhedsgrad
+Version 1.1.2 · let sværhedsgrad
 
-En selvstændig dansk webapp med fire spil. Den bruger ingen eksterne biblioteker, serverdatabase, login, sporing eller brugeroprettelse. Oplæsning benytter enhedens egen tekst-til-tale-funktion (text-to-speech).
+En selvstændig dansk webapp med fire spil. Den bruger ingen eksterne biblioteker, serverdatabase, login, sporing eller brugeroprettelse. Oplæsning benytter enhedens egen tekst-til-tale-funktion: Android/Fully-broen først, og browserens tekst-til-tale som reserve.
 
 ## Spil
 
@@ -11,9 +11,19 @@ En selvstændig dansk webapp med fire spil. Den bruger ingen eksterne biblioteke
 - **Vendespil 1** – otte store kort, fire par. Vend to kort ad gangen. Ingen fejl- eller tidstæller.
 - **Find billedet 1** – et dansk ord, fire fotografiske billeder og ti opgaver pr. runde. Der er 16 hverdagsmotiver i den første version. Der skal ikke skrives eller bruges tastatur. Forkerte valg giver mulighed for at prøve igen, og gode svar fremhæves med en grøn kant. Efter et rigtigt svar vises den grønne markering i tre sekunder, og næste ord vises automatisk. Næste ord kan også vælges manuelt. Efter sidste ord vises afslutningen automatisk. Få hjælp fremhæver det rigtige billede, og Læs op læser ordet på dansk.
 
-## Opdatering fra 1.1.0
+## Opdatering fra 1.1.1
 
 Erstat kun **index.html** og **sw.js** direkte i roden af dit eksisterende vh-spil-repository. README.md er opdateret dokumentation. De øvrige filer er uændrede. Portalen skal ikke ændres. Genindlæs spilappen efter GitHub Pages har publiceret opdateringen.
+
+## Nyt i 1.1.2 – oplæsning
+
+- Spilmenuen, Find billedet, Sudoku og Vendespil prioriterer den native Android/Fully-bro (dansk da_DK), som anvendes af de øvrige VH-apps. Browseroplæsning er reserve til fx Safari.
+- Brikbygger anvender spilcontainerens fælles oplæsning, også fra sin indlejrede srcdoc-ramme.
+- Oplæsning fra spillet stoppes ved ny oplæsning, tilbage til spilmenu og skjult side. Ved næste ord stoppes en eventuel tidligere oplæsning.
+- Ingen ændringer i portalen eller Android-appen er nødvendige for denne rettelse; spil-appen kalder den eksisterende bro direkte. Offline-cache er opdateret til 1.1.2.
+- Ingen ændringer i spilstatus, billeder, ikoner eller automatisk overgang efter et rigtigt svar.
+
+Test: simuleret Android/Fully-bro, bro i forældrerammen, dansk browseroplæsning og fejl-fallback, knapper i alle fire spil, stop ved lukning og Brikbygger i srcdoc er kontrolleret. Regressionstest af Find billedet er bestået. Den faktiske lyd på telefon og tablet skal stadig afprøves.
 
 ## Nyt i Find billedet 1 (1.1.1)
 
