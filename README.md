@@ -1,15 +1,30 @@
 # Spil og hygge – Vores Hverdag
 
-Version 1.0.0 · let sværhedsgrad
+Version 1.1.0 · let sværhedsgrad
 
 En selvstændig dansk webapp med fire spil. Den bruger ingen eksterne biblioteker, serverdatabase, login, sporing eller brugeroprettelse. Oplæsning benytter enhedens egen tekst-til-tale-funktion (text-to-speech).
 
 ## Spil
 
-- **Brikbygger 1** – byg hele rækker i dit eget tempo. Brikker falder kun, når du trykker Placér. Drej, flyt og få hjælp.
+- **Brikbygger 1** – brikkerne falder ét felt hvert andet sekund på et overskueligt spillefelt med 8 × 14 felter. Flyt til venstre/højre, drej eller placér straks. Komplette rækker fjernes. Fire rækker på én gang giver en ekstra fejring. Brug Pause og Få hjælp efter behov.
 - **Sudoku 1** – overskueligt 4 × 4-gitter med tallene 1–4. Vælg et felt og tryk på et tal. Hjælp kan udfylde et felt.
 - **Vendespil 1** – otte store kort, fire par. Vend to kort ad gangen. Ingen fejl- eller tidstæller.
 - **Find billedet 1** – et dansk ord, fire fotografiske billeder og ti opgaver pr. runde. Der er 16 hverdagsmotiver i den første version. Der skal ikke skrives eller bruges tastatur. Forkerte valg giver mulighed for at prøve igen, og gode svar fremhæves med en grøn kant. Brugeren går selv videre. Få hjælp fremhæver det rigtige billede, og Læs op læser ordet på dansk.
+
+## Opdatering fra 1.0.0
+
+Erstat kun **index.html** og **sw.js** direkte i roden af dit eksisterende vh-spil-repository. README.md er opdateret dokumentation. De øvrige filer er uændrede. Portalen skal ikke ændres. Genindlæs spilappen efter GitHub Pages har publiceret opdateringen.
+
+## Nyt i Brikbygger 1
+
+- Brik falder langsomt (2000 ms pr. felt). Brikken får en ekstra faldperiode til at flytte/dreje, når den når bunden. Placér giver omgående landing.
+- Et nyt spillefelt (8 kolonner og 14 rækker), næste brik og en tydelig placeringsskygge. Knapperne til venstre, drej, højre og placér ligger umiddelbart under feltet.
+- Pause, Få hjælp, Læs op og Nyt spil er samlet nederst. Ved fyldt plade vises en rolig afslutning med mulighed for et nyt spil.
+- En ryddet række får en kort farveeffekt og positiv besked. Fire rækker samtidig fejres med gylden ramme, farverig konfetti og en stor besked. Reduceret bevægelse respekteres.
+- Spilmenuen og Brikbygger-siden tilpasser sig telefonens synlige højde, også i portalens ramme. Ved korte liggende skærme flyttes status og hjælpeknapper til højre, mens bevægelsesknapperne fortsat er under brættet.
+- Spillet gemmes efter hvert fald eller brugerhandling; der falder ikke brikker, mens spilmenuen er åben, siden er skjult eller spillet er sat på pause.
+
+Test: Automatisk fald, flytning, rotation, række-rydning (inklusive fire på én gang), gemning, pause og spilafslutning er testet med simuleret spilmotor og UI. Layoutets gitterstørrelse er beregnet for almindelige små og store mobilvisninger. Den fysiske visning i Safari og Fully Kiosk bør testes på en rigtig enhed.
 
 ## Installation på GitHub Pages
 
@@ -40,4 +55,4 @@ Spilmenu-knappen fører tilbage til den samlede appmenu. Brug portalens egen til
 
 ## Udvikling
 
-Tidligere Brikbygger 1, Sudoku 1 og Vendespil 1 er bevaret. Krydsord er erstattet af Find billedet 1. Hele appen ligger i index.html, inklusive CSS og JavaScript. Brikbygger er indlejret i et iframe og kører sin hidtidige kode. Der er ikke tilføjet et centralt adminpanel til denne enkle første version.
+Sudoku 1, Vendespil 1 og Find billedet 1 er uændrede i funktion. Brikbygger 1 er opdateret med en original faldspilsmotor, som bruger de velkendte farver og en blanding af små og større brikker. Hele appen, inklusive den indlejrede Brikbygger-side, CSS og JavaScript, ligger i index.html. Den nye spilstatus gemmes separat fra den tidligere Brikbygger-version, og antallet af tidligere byggede rækker overføres ved første start. Den gamle spilleplade bliver ikke overskrevet. Der er fortsat ikke et centralt adminpanel.
