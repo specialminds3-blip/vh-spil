@@ -117,7 +117,7 @@ body.menu-open .footer{margin:0;font-size:11px;line-height:1.1}
 <button class="game-card" data-game="sudoku"><span class="mini sudoku" aria-hidden="true"><i>1</i><i></i><i>3</i><i></i><i></i><i>4</i><i></i><i>2</i><i>2</i><i></i><i>4</i><i></i><i></i><i>3</i><i></i><i>1</i></span><strong>Sudoku 1</strong><small>Find de rigtige tal</small></button>
 <button class="game-card" data-game="memory"><span class="mini memory" aria-hidden="true"><i>🍎</i><i class="back">?</i><i class="back">?</i><i>🍎</i></span><strong>Vendespil 1</strong><small>Find to ens billeder</small></button>
 <button class="game-card" data-game="find"><span class="mini find" aria-hidden="true"><i>🐱</i><i>🍎</i><i>🚗</i><i>🐶</i></span><strong>Find billedet 1</strong><small>Læs et ord, vælg et billede</small></button>
-</div><button class="action menu-read" id="menu-read">🔊 Læs op</button><p class="footer">Vores Hverdag · version 1.1.0</p>
+</div><button class="action menu-read" id="menu-read">🔊 Læs op</button><p class="footer">Vores Hverdag · version 1.1.1</p>
 </section>
 <section id="sudoku" class="play" hidden><p class="status" id="s-status" aria-live="polite"></p><div id="s-board" class="sudoku-board" aria-label="Sudoku med 4 gange 4 felter"></div><div class="number-pad" id="s-pad"></div><p class="progress" id="s-progress"></p><div class="tools"><button class="action" id="s-hint">Få hjælp</button><button class="action" id="s-read">🔊 Læs op</button></div><button class="new" id="s-new">Nyt spil</button></section>
 <section id="memory" class="play" hidden><p class="status" id="m-status" aria-live="polite"></p><div id="m-board" class="memory-board" aria-label="Vendespil med otte kort"></div><p class="progress" id="m-progress"></p><div class="tools"><button class="action" id="m-hint">Få hjælp</button><button class="action" id="m-read">🔊 Læs op</button></div><button class="new" id="m-new">Nyt spil</button></section>
@@ -144,7 +144,7 @@ function speak(text){if(!('speechSynthesis' in window))return;try{speechSynthesi
 function stopSpeech(){try{speechSynthesis.cancel()}catch{}}
 let current='menu',brickLoaded=false;
 const names={menu:'Spil og hygge',brick:'Brikbygger 1',sudoku:'Sudoku 1',memory:'Vendespil 1',find:'Find billedet 1'};
-function openGame(game){stopSpeech();current=game;document.body.classList.toggle('brick-open',game==='brick');document.body.classList.toggle('menu-open',game==='menu');$('app').hidden=game==='brick';$('brick-frame').hidden=game!=='brick';if(game==='brick'){if(!brickLoaded){$('brick-frame').srcdoc=BRICK_SOURCE;brickLoaded=true}return}if(brickLoaded){$('brick-frame').removeAttribute('srcdoc');brickLoaded=false}for(let id of ['menu','sudoku','memory','find'])$(id).hidden=id!==game;$('title').textContent=names[game];$('back').hidden=game==='menu';$('spacer').hidden=game!=='menu';$('bar').classList.toggle('menu-bar',game==='menu');if(game==='memory')renderMemory();if(game==='sudoku')renderSudoku();if(game==='find')renderFind();window.scrollTo(0,0)}
+function openGame(game){cancelFindAdvance();stopSpeech();current=game;document.body.classList.toggle('brick-open',game==='brick');document.body.classList.toggle('menu-open',game==='menu');$('app').hidden=game==='brick';$('brick-frame').hidden=game!=='brick';if(game==='brick'){if(!brickLoaded){$('brick-frame').srcdoc=BRICK_SOURCE;brickLoaded=true}return}if(brickLoaded){$('brick-frame').removeAttribute('srcdoc');brickLoaded=false}for(let id of ['menu','sudoku','memory','find'])$(id).hidden=id!==game;$('title').textContent=names[game];$('back').hidden=game==='menu';$('spacer').hidden=game!=='menu';$('bar').classList.toggle('menu-bar',game==='menu');if(game==='memory')renderMemory();if(game==='sudoku')renderSudoku();if(game==='find')renderFind();window.scrollTo(0,0)}
 window.showSpilmenu=()=>openGame('menu');
 window.addEventListener('message',e=>{if(e.source===$('brick-frame').contentWindow&&e.data&&e.data.type==='VH_SPILMENU')window.showSpilmenu()});
 $('back').onclick=window.showSpilmenu;document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>openGame(b.dataset.game));$('menu-read').onclick=()=>speak('Spil og hygge. Vælg Brikbygger, Sudoku, Vendespil eller Find billedet. Du kan spille i dit eget tempo.');
@@ -189,6 +189,30 @@ function validFind(v){
 }
 let f=validFind(cache.find)?cache.find:freshFind();
 let fMessage='';
+const FIND_ADVANCE_MS=3000;
+let fAdvanceTimer=null;
+function cancelFindAdvance(){
+ if(fAdvanceTimer!==null){clearTimeout(fAdvanceTimer);fAdvanceTimer=null;}
+}
+function scheduleFindAdvance(){
+ if(fAdvanceTimer!==null||current!=='find'||document.hidden||!f.correct||f.done)return;
+ fAdvanceTimer=setTimeout(()=>{
+  fAdvanceTimer=null;
+  if(current==='find'&&!document.hidden&&f.correct&&!f.done)advanceFind();
+ },FIND_ADVANCE_MS);
+}
+function advanceFind(){
+ cancelFindAdvance();
+ if(!f.correct||f.done)return;
+ stopSpeech();
+ if(f.at===9){f.done=true;fMessage='';renderFind();return;}
+ f.at++;f.choices=findOptions(f.order[f.at]);f.tried=[];f.hinted=false;f.correct=false;fMessage='';renderFind();
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden)cancelFindAdvance();else scheduleFindAdvance();
+});
+window.addEventListener('pagehide',cancelFindAdvance);
+window.addEventListener('pageshow',scheduleFindAdvance);
 function renderFind(){
  const answer=f.order[f.at], name=findPictures[answer][0];
  $('f-word').textContent=f.done?'Godt klaret!':name;
@@ -205,30 +229,29 @@ function renderFind(){
   button.append(emoji,photo);
   button.onclick=()=>{
     if(f.correct||f.tried.includes(id))return;
-    if(id===answer){f.correct=true;fMessage='Rigtigt! Det er '+name.toLocaleLowerCase('da-DK')+'.';}
+    if(id===answer){f.correct=true;fMessage=f.at===9?'Rigtigt! Du fandt alle 10 billeder.':'Rigtigt! Det er '+name.toLocaleLowerCase('da-DK')+'. Næste ord kommer om lidt.';}
     else {f.tried.push(id);fMessage='Prøv bare et andet billede.';}
     save('find',f);renderFind();
     if(f.correct)$('f-next').focus({preventScroll:true});
   };
   $('f-grid').append(button);
  }
- $('f-feedback').textContent=f.done?'Vil du spille igen?':fMessage||(f.correct?'Rigtigt! Tryk på næste ord.':f.hinted?'Prøv billedet med grøn kant.':f.tried.length?'Prøv bare et andet billede.':'');
+ $('f-feedback').textContent=f.done?'Vil du spille igen?':fMessage||(f.correct?(f.at===9?'Rigtigt! Du fandt alle 10 billeder.':'Rigtigt! Næste ord kommer om lidt.'):f.hinted?'Prøv billedet med grøn kant.':f.tried.length?'Prøv bare et andet billede.':'');
  $('f-next').disabled=!f.correct&&!f.done;
  $('f-next').textContent=f.done?'Spil igen':f.at===9&&f.correct?'Se resultat':'Næste ord →';
  $('f-hint').disabled=f.correct||f.done;
  $('f-read').disabled=f.done;
  $('f-progress').textContent=f.done?'10 af 10 billeder fundet':(f.at+(f.correct?1:0))+' af 10 billeder fundet';
  save('find',f);
+ scheduleFindAdvance();
 }
 $('f-next').onclick=()=>{
- if(f.done){f=freshFind();fMessage='';renderFind();return}
- if(!f.correct)return;
- if(f.at===9){f.done=true;fMessage='';renderFind();return}
- f.at++;f.choices=findOptions(f.order[f.at]);f.tried=[];f.hinted=false;f.correct=false;fMessage='';renderFind();
+ if(f.done){cancelFindAdvance();f=freshFind();fMessage='';renderFind();return}
+ advanceFind();
 };
 $('f-hint').onclick=()=>{if(f.correct||f.done)return;f.hinted=true;fMessage='Prøv billedet med grøn kant.';renderFind()};
 $('f-read').onclick=()=>speak('Find billedet af '+findPictures[f.order[f.at]][0].toLocaleLowerCase('da-DK')+'.');
-$('f-new').onclick=()=>{if(f.done||confirm('Vil du starte et nyt spil?')){f=freshFind();fMessage='';renderFind()}};
+$('f-new').onclick=()=>{if(f.done||confirm('Vil du starte et nyt spil?')){cancelFindAdvance();stopSpeech();f=freshFind();fMessage='';renderFind()}};
 const findAtlas=new Image();
 findAtlas.onload=()=>document.documentElement.classList.add('photos-ready');
 findAtlas.src='./billeder.webp';

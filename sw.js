@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='vh-spil-v1.1.0';
+const CACHE='vh-spil-v1.1.1';
 const ASSETS=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./billeder.webp'];
 self.addEventListener('install',event=>{
   event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting()));

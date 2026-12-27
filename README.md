@@ -1,6 +1,6 @@
 # Spil og hygge – Vores Hverdag
 
-Version 1.1.0 · let sværhedsgrad
+Version 1.1.1 · let sværhedsgrad
 
 En selvstændig dansk webapp med fire spil. Den bruger ingen eksterne biblioteker, serverdatabase, login, sporing eller brugeroprettelse. Oplæsning benytter enhedens egen tekst-til-tale-funktion (text-to-speech).
 
@@ -9,13 +9,23 @@ En selvstændig dansk webapp med fire spil. Den bruger ingen eksterne biblioteke
 - **Brikbygger 1** – brikkerne falder ét felt hvert andet sekund på et overskueligt spillefelt med 8 × 14 felter. Flyt til venstre/højre, drej eller placér straks. Komplette rækker fjernes. Fire rækker på én gang giver en ekstra fejring. Brug Pause og Få hjælp efter behov.
 - **Sudoku 1** – overskueligt 4 × 4-gitter med tallene 1–4. Vælg et felt og tryk på et tal. Hjælp kan udfylde et felt.
 - **Vendespil 1** – otte store kort, fire par. Vend to kort ad gangen. Ingen fejl- eller tidstæller.
-- **Find billedet 1** – et dansk ord, fire fotografiske billeder og ti opgaver pr. runde. Der er 16 hverdagsmotiver i den første version. Der skal ikke skrives eller bruges tastatur. Forkerte valg giver mulighed for at prøve igen, og gode svar fremhæves med en grøn kant. Brugeren går selv videre. Få hjælp fremhæver det rigtige billede, og Læs op læser ordet på dansk.
+- **Find billedet 1** – et dansk ord, fire fotografiske billeder og ti opgaver pr. runde. Der er 16 hverdagsmotiver i den første version. Der skal ikke skrives eller bruges tastatur. Forkerte valg giver mulighed for at prøve igen, og gode svar fremhæves med en grøn kant. Efter et rigtigt svar vises den grønne markering i tre sekunder, og næste ord vises automatisk. Næste ord kan også vælges manuelt. Efter sidste ord vises afslutningen automatisk. Få hjælp fremhæver det rigtige billede, og Læs op læser ordet på dansk.
 
-## Opdatering fra 1.0.0
+## Opdatering fra 1.1.0
 
 Erstat kun **index.html** og **sw.js** direkte i roden af dit eksisterende vh-spil-repository. README.md er opdateret dokumentation. De øvrige filer er uændrede. Portalen skal ikke ændres. Genindlæs spilappen efter GitHub Pages har publiceret opdateringen.
 
-## Nyt i Brikbygger 1
+## Nyt i Find billedet 1 (1.1.1)
+
+- Efter et rigtigt valg går spillet automatisk videre efter tre sekunder. Forkerte valg og hjælp starter ikke timeren.
+- Næste ord/Se resultat kan stadig vælges manuelt. Et manuelt valg afbryder den automatiske timer, så ingen opgaver springes over.
+- Ved tilbagevenden til spilmenuen, skjult side eller nyt spil afbrydes timeren. En gemt løst opgave får tre sekunder igen ved genåbning.
+- Efter ti løste opgaver vises stjernen og afrundingen automatisk. Spil igen er stadig et bevidst valg.
+- Lokal lagring og billeder er uændrede. Service worker-cache er opdateret til 1.1.1.
+
+Test: Timer, forkert svar/hjælp, manuel overgang, spilmenu, skjult side, nyt spil, ti løste opgaver og genindlæsning er kontrolleret i en simuleret DOM med JS-timere. Fysisk browser-/tablettest udestår.
+
+## Nyt i Brikbygger 1 (1.1.0)
 
 - Brik falder langsomt (2000 ms pr. felt). Brikken får en ekstra faldperiode til at flytte/dreje, når den når bunden. Placér giver omgående landing.
 - Et nyt spillefelt (8 kolonner og 14 rækker), næste brik og en tydelig placeringsskygge. Knapperne til venstre, drej, højre og placér ligger umiddelbart under feltet.
@@ -55,4 +65,4 @@ Spilmenu-knappen fører tilbage til den samlede appmenu. Brug portalens egen til
 
 ## Udvikling
 
-Sudoku 1, Vendespil 1 og Find billedet 1 er uændrede i funktion. Brikbygger 1 er opdateret med en original faldspilsmotor, som bruger de velkendte farver og en blanding af små og større brikker. Hele appen, inklusive den indlejrede Brikbygger-side, CSS og JavaScript, ligger i index.html. Den nye spilstatus gemmes separat fra den tidligere Brikbygger-version, og antallet af tidligere byggede rækker overføres ved første start. Den gamle spilleplade bliver ikke overskrevet. Der er fortsat ikke et centralt adminpanel.
+Sudoku 1, Vendespil 1 og Brikbygger 1 er uændrede fra 1.1.0. Find billedet 1 har fået automatisk overgang. Brikbygger 1 blev i 1.1.0 opdateret med en original faldspilsmotor, som bruger de velkendte farver og en blanding af små og større brikker. Hele appen, inklusive den indlejrede Brikbygger-side, CSS og JavaScript, ligger i index.html. Den nye spilstatus gemmes separat fra den tidligere Brikbygger-version, og antallet af tidligere byggede rækker overføres ved første start. Den gamle spilleplade bliver ikke overskrevet. Der er fortsat ikke et centralt adminpanel.
