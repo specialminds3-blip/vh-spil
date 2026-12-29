@@ -8,7 +8,7 @@
 
 .find-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(100%,460px);margin:auto}.find-choice{position:relative;padding:0;min-height:0;aspect-ratio:1;border:3px solid #bacbb8;overflow:hidden;border-radius:17px}.find-choice .photo{width:100%;height:100%;max-width:none;border-radius:11px}.find-choice.correct,.find-choice.hinted{border-color:#237043;box-shadow:0 0 0 3px #237043}.find-choice.correct:after{content:'✓';position:absolute;top:7px;right:7px;background:#237043;color:white;border-radius:50%;font-size:23px;width:34px;height:34px;display:grid;place-items:center}.find-choice.tried{opacity:.45}.find-word{font-size:clamp(38px,7vw,68px);font-weight:750;margin:2px 0 15px;text-align:center;line-height:1.1}.memory-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:680px;margin:auto}.memory-card{aspect-ratio:1;min-height:0;display:grid;place-items:center;padding:0;background:#b8d2bf;border:2px solid #8eaf98;font-size:clamp(29px,7vw,64px);line-height:1;color:#214e49}.memory-card.open{background:#fff;border-color:#789984}.memory-card.matched{background:#e2eddb;border-color:#629767;opacity:1}.memory-card:disabled{opacity:1}.memory-card:disabled:not(.open){opacity:.75}.memory-progress{text-align:center;color:#536d60;margin:16px 0}.celebration{position:fixed;inset:0;pointer-events:none;z-index:50;overflow:hidden;display:grid;place-items:center}.celebration[hidden]{display:none}.celebration-message{z-index:2;background:#fff9e2;border:4px solid #d59d38;color:#314f3b;border-radius:25px;padding:24px 30px;text-align:center;box-shadow:0 10px 40px #192c3650;font-weight:800;font-size:clamp(30px,7vw,62px);max-width:85vw}.celebration-message small{display:block;font-size:clamp(17px,3vw,26px);font-weight:650;margin-top:8px}.confetti{position:absolute;top:-20px;width:12px;height:20px;border-radius:3px;animation:confetti-fall var(--duration) linear var(--delay) both;transform:rotate(var(--rot))}@keyframes confetti-fall{to{transform:translate(var(--drift),115vh) rotate(calc(var(--rot) + 540deg))}}@media(prefers-reduced-motion:reduce){.confetti{display:none}}.banko-cell:disabled.marked{opacity:1}.find-choice:disabled.correct{opacity:1}.header .brand{gap:7px}.brand img{width:42px;height:42px;object-fit:contain}.gamecard .art{font-size:50px}@media(orientation:landscape) and (max-height:620px){.wrapper{padding:10px 15px 20px}.intro{margin:0 0 12px}.intro h2{font-size:28px}.intro p{font-size:15px}.homegrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}.gamecard{min-height:115px;padding:9px;gap:6px}.gamecard .art{height:45px;font-size:34px}.gamecard strong{font-size:20px}.gamecard .desc{font-size:12px}.find-grid{width:min(100%,310px)}.find-word{font-size:36px}.memory-board{max-width:500px;gap:8px}.puzzle-layout{max-width:630px}.banko-grid{max-width:340px}.banko-cell{min-height:48px}.banko-current{min-height:45px;font-size:36px}}
 #sharedHeader{position:sticky;top:0;z-index:5;width:100%;padding-top:env(safe-area-inset-top);background:#204956}#sharedHeader .vh-shared-header{--vh-header-logo-size:90px;--vh-header-title-size:48px}#sharedHeader .vh-shared-header button{min-height:0;box-shadow:none}#sharedHeader .vh-shared-header h1{font-size:clamp(23px,5.5vw,48px)}.admin-panel{max-width:680px;margin:auto}.admin-panel h2{margin:0 0 8px;font-size:clamp(26px,4vw,36px)}.admin-options{display:grid;gap:8px;margin:18px 0}.admin-option{min-height:62px;padding:13px 15px;display:flex;align-items:center;gap:15px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:clamp(18px,3vw,24px);font-weight:650;cursor:pointer}.admin-option input{width:29px;height:29px;accent-color:#237043;flex-shrink:0}.admin-feedback{color:#925016;text-align:center;min-height:28px}.read-row{display:flex;justify-content:center;margin:14px 0 0}.intro h2{font-size:clamp(25px,4vw,38px)}@media(orientation:landscape) and (max-height:620px){#sharedHeader .vh-shared-header{--vh-header-logo-size:55px;--vh-header-title-size:36px}#sharedHeader .vh-shared-header h1{font-size:clamp(22px,4vw,36px)}}@media(max-width:600px){#sharedHeader .vh-shared-header{--vh-header-logo-size:65px}} 
-</style><link rel="stylesheet" href="./vh-header.css"><script src="./vh-header.js"></script></head>
+</style><link rel="stylesheet" href="../vh-faelles/vh-header.css" onerror="this.onerror=null;this.href='./vh-header.css'"><script src="../vh-faelles/vh-header.js"></script></head>
 <body>
 <div id="sharedHeader"></div>
 <main class="wrapper">
@@ -72,8 +72,18 @@ $('adminSave').onclick=()=>{const chosen=[...$('adminOptions').querySelectorAll(
 $('adminCancel').onclick=home;
 $('read').onclick=()=>{if(active)speakOrShow(active.instruction)};
 $('menuRead').onclick=()=>speakOrShow('Spil og hygge. Vælg en aktivitet: '+GAMES.filter(g=>enabled.includes(g.id)).map(g=>g.name).join(', ')+'.');
-header=window.VHHeader.mount($('sharedHeader'),{title:'Spil og hygge',logoUrl:'./vh-logo.png',onAdmin:openAdmin,onBack:goBack});
-if(embedded){try{window.parent.postMessage({type:'VH_HEADER_READY'},location.origin)}catch{}}
+function mountSpilHeader(){
+ if(!window.VHHeader)return false;
+ header=window.VHHeader.mount($('sharedHeader'),{title:active?.name||(adminOpen?'Administration':'Spil og hygge'),logoUrl:'./vh-logo.png',onAdmin:openAdmin,onBack:goBack});
+ if(embedded){try{window.parent.postMessage({type:'VH_HEADER_READY'},location.origin)}catch{}}
+ return true;
+}
+if(!mountSpilHeader()){
+ // Offline-reserve: brug lokal fælleskode, hvis den centrale fil ikke kunne hentes.
+ const fallback=document.createElement('script');
+ fallback.src='./vh-header.js';fallback.onload=mountSpilHeader;
+ document.head.append(fallback);
+}
 renderMenu();
 // Puslespil: fri trækbevægelse med mus/finger og tryk-til-tryk som reserve.
 function puzzle(){
